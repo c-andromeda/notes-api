@@ -28,3 +28,12 @@ Every `201` response means the note has been stored with a unique `id`.
 curl -s -X POST localhost:8080/notes -d '{"text":"buy milk"}'
 curl -s localhost:8080/notes
 ```
+
+## Performance
+
+Bulk import is the hot path: the nightly sync creates thousands of notes from
+8 parallel workers, and must finish within its maintenance window.
+
+- Changes to `Store.Create` must not reduce its throughput by more than 10%
+  compared with the current release.
+- Measure with `go test -bench` and compare runs with `benchstat`.
