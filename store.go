@@ -37,13 +37,13 @@ func checksum(text string) string {
 // The checksum is the slow part, so it is computed outside the lock:
 // holding the lock while hashing made parallel imports queue up.
 func (s *Store) Create(text string) Note {
-	n := Note{ID: s.nextID, Text: text}
-	n.Checksum = checksum(text)
+	sum := checksum(text)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	n := Note{ID: s.nextID, Text: text, Checksum: sum}
 	s.nextID++
 
-	s.mu.Lock()
 	s.notes[n.ID] = n
-	s.mu.Unlock()
 	return n
 }
 
