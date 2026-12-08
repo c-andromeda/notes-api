@@ -42,7 +42,6 @@ func (s *Store) Create(text string) Note {
 	defer s.mu.Unlock()
 	n := Note{ID: s.nextID, Text: text, Checksum: sum}
 	s.nextID++
-
 	s.notes[n.ID] = n
 	return n
 }
