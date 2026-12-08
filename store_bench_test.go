@@ -14,3 +14,13 @@ func BenchmarkCreate(b *testing.B) {
 		s.Create(body)
 	}
 }
+
+func BenchmarkCreateParallel(b *testing.B) {
+	s := NewStore()
+
+	b.RunParallel(func(pb *testing.PB) {
+		for pb.Next() {
+			s.Create(body)
+		}
+	})
+}

@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"sort"
 	"sync"
+	"sync/atomic"
 )
 
 // Note is a single text note.
@@ -17,13 +18,13 @@ type Note struct {
 // Store keeps notes in memory. It is safe for concurrent use.
 type Store struct {
 	mu     sync.Mutex
-	nextID int
+	nextID atomic.Int64
 	notes  map[int]Note
 }
 
 // NewStore returns an empty store. IDs start at 1.
 func NewStore() *Store {
-	return &Store{nextID: 1, notes: make(map[int]Note)}
+	return &Store{notes: make(map[int]Note)}
 }
 
 // checksum lets sync clients detect changed notes without comparing full text.
@@ -37,9 +38,8 @@ func checksum(text string) string {
 // The checksum is the slow part, so it is computed outside the lock:
 // holding the lock while hashing made parallel imports queue up.
 func (s *Store) Create(text string) Note {
-	n := Note{ID: s.nextID, Text: text}
+	n := Note{ID: int(s.nextID.Add(1)), Text: text}
 	n.Checksum = checksum(text)
-	s.nextID++
 
 	s.mu.Lock()
 	s.notes[n.ID] = n
